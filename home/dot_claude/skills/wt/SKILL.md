@@ -1,13 +1,14 @@
 ---
 name: wt
-description: "Start a new herdr git worktree from a Linear ticket id in any connected org (Mighty M-*, dili DILI-*). Resolves the ticket via that org's Linear MCP, builds a Linear-style branch slug, creates a herdr worktree on the branch, and starts a Claude Code instance in its pane already planning the ticket. Use when the user gives a ticket id (e.g. M-745, DILI-312, 'start a worktree for M-745', '/wt DILI-312')."
+description: "Start a new herdr git worktree from a Linear ticket id in any connected org (Mighty M-*, dili DILI-*). Resolves the ticket via that org's Linear MCP, builds a Linear-style branch slug, creates a herdr worktree on the branch without stealing focus, starts a background Claude Code session planning the ticket, and boots the docker stack in a second 'docker' tab. Use when the user gives a ticket id (e.g. M-745, DILI-312, 'start a worktree for M-745', '/wt DILI-312')."
 ---
 
 # wt — ticket → herdr worktree
 
 Given a Linear ticket id from any connected org, create a new herdr worktree on a Linear-style
-branch and leave a Claude Code instance running in it, planning the ticket. The current pane keeps
-focus — the new worktree works in the background until the user switches to it.
+branch, boot the docker stack in a second tab named `docker`, and leave a Claude Code session
+planning the ticket. The current pane keeps focus — everything runs in the background until the
+user switches to it.
 
 Ticket id comes from the skill args (e.g. `M-745`, `DILI-312`, case-insensitive). If none given,
 ask for it and stop.
@@ -17,10 +18,10 @@ ask for it and stop.
 Each org has its own streamlinear MCP server (token = one workspace). Route by the team prefix —
 the text before the `-` in the ticket id, uppercased.
 
-| Team prefix | Linear MCP tool               | Branch prefix |
-|-------------|-------------------------------|---------------|
-| `M`         | `mcp__linear-mighty__linear`  | `jeff/`       |
-| `DILI`      | `mcp__linear-dili__linear`    | `jeff/`       |
+| Team prefix | Linear MCP tool              | Branch prefix |
+| ----------- | ---------------------------- | ------------- |
+| `M`         | `mcp__linear-mighty__linear` | `jeff/`       |
+| `DILI`      | `mcp__linear-dili__linear`   | `jeff/`       |
 
 Routing is verifiable, not guessed: each `mcp__linear-*__linear` tool description lists its team
 key (e.g. `Teams (workflow states):\n  M: ...`). If the prefix isn't in the table, load the
@@ -50,38 +51,63 @@ connected and stop — never guess a tool or a title.
      `jeff/m-745-policy-update-police-report-and-insurance-intake-workflows` (matches Linear's URL slug).
 
 5. **Create worktree.**
+
    ```bash
    herdr worktree create --branch "<branch>" --label "<id-lower>" --no-focus --json
    ```
+
+   `--no-focus` keeps the user's current pane focused — the new workspace runs in the background.
    Parse `result.workspace.workspace_id`, `result.root_pane.pane_id`, `result.worktree.path`.
 
-6. **Start Claude Code in the new pane, in auto mode.**
+6. **Start docker containers in a second tab.** Pick the start command by inspecting the
+   checkout (`result.worktree.path`):
+   - `bin/wt` exists → `bin/wt up` (worktree-aware: shared infra + per-checkout app stack)
+   - else `docker-compose.yml`/`compose.yml` exists → `docker compose up`
+   - else skip this step and mention no docker setup was found.
+
    ```bash
-   herdr agent start "<id-lower>" --kind claude --pane "<root_pane_id>" -- --permission-mode auto
+   herdr tab create --workspace <workspace_id> --cwd <worktree-path> --label docker --no-focus
    ```
-   Auto, not `--permission-mode plan`: the instance has to fetch the ticket and read the repo
-   without stopping for permission on every call. It stays in auto for the whole session, so the
-   step 7 prompt has to tell it to enter plan mode itself — auto mode otherwise goes straight from
-   reading the ticket to editing code.
+
+   `tab create` emits JSON by default and takes no `--json` flag. It returns `result.tab` and
+   `result.root_pane` — parse `result.root_pane.pane_id`, then:
+
+   ```bash
+   herdr pane run "<docker_pane_id>" "<start command>"
+   ```
+
+   `--cwd` already put the tab in the checkout, so the command needs no `cd`. Don't wait for the
+   containers to come up — they boot in the background.
+
+7. **Start Claude Code in the worktree's root pane, in plan mode.**
+
+   ```bash
+   herdr agent start "<id-lower>" --kind claude --pane "<root_pane_id>" -- --permission-mode plan
+   ```
+
+   Plan mode, not auto: `useAutoModeDuringPlan` is on by default, so the auto-mode classifier
+   reviews the session's shell and MCP calls during planning instead of prompting. The instance
+   fetches the ticket and reads the repo unattended, and plan mode still structurally blocks edits
+   until the user approves — auto mode would rely on the step 8 prompt asking nicely.
 
    The pane must be at its shell prompt, which a freshly created worktree pane is. The command
-   waits for the agent to become ready (default 30s) and only succeeds once Claude is detected in
-   that terminal, so no polling is needed. If it fails, stop and report — step 7 has nothing to
-   talk to, and the worktree is still usable by hand.
+   returns only once Herdr detects Claude ready for input (30s default timeout), so no polling is
+   needed. If it returns `agent_not_ready`, the name is still usable — `herdr agent wait
+   "<id-lower>" --until idle` before step 8 rather than prompting into a blocked UI. If it fails
+   outright, stop and report; the worktree is still usable by hand.
 
-7. **Seed it with the ticket.**
+8. **Seed it with the ticket.**
+
    ```bash
-   herdr agent prompt "<root_pane_id>" "Work on <TICKET-UPPER>: <title>. Read the ticket in Linear first, then enter plan mode and write up a plan for tackling it for my review. Don't change any code until I approve the plan."
+   herdr agent prompt "<id-lower>" "Work on <TICKET-UPPER>: <title>. Fetch the full ticket from Linear (id <TICKET-UPPER>) for the description and acceptance criteria, explore the relevant code, and propose an implementation plan."
    ```
-   The Linear fetch comes before plan mode on purpose — plan mode is the review gate, not the
-   research gate.
 
    No `--wait`: planning takes as long as it takes, and this skill has nothing to do with the
    answer. Pass the text as one shell argument and watch for quotes in the ticket title.
 
-8. **Report** branch, workspace id/label, checkout path (`result.worktree.path`), and that a Claude
-   instance is drafting a plan there for the user to review — they have to switch to that workspace
-   to see it.
+9. **Report** branch, workspace id/label, checkout path (`result.worktree.path`), that a Claude
+   session is planning the ticket in the background workspace (the user can switch to it when
+   ready), and which docker command is running in the `docker` tab.
 
 ## Notes
 
@@ -91,8 +117,11 @@ connected and stop — never guess a tool or a title.
   focused on `mighty-v3`), confirm the target repo with the user before creating, and pass
   `--cwd <repo-path>` to `herdr worktree create` to point at the right repo.
 - Branch exists already → `herdr worktree create` errors; surface it, offer
-  `herdr worktree open --branch <branch>` to attach instead.
-- Do not push or run setup commands unless asked — create, start Claude, seed the ticket, done.
+  `herdr worktree open --branch <branch> --no-focus --json` to attach instead (and only start the
+  Claude session if the user takes that offer — `worktree open` also returns
+  `result.root_pane.pane_id`).
+- Do not push or run other setup commands (installs, migrations, seeds) — just the worktree,
+  the docker tab, and the planning session, all in the background.
 - The seed prompt is a starting point, not a spec. Don't pad it with a plan, an approach, or
   instructions cribbed from this session; the new instance reads the ticket itself.
 
