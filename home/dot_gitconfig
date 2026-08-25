@@ -1,12 +1,12 @@
 [user]
 	email = jeff@moo.dev
-	name = jeff
+	name = Jeff Mu
 [push]
 	autoSetupRemote = true
 [init]
 	defaultBranch = main
+[rebase]
+  autoSquash = true
+  autoStash = true
 [pull]
 	rebase = true
-[rebase]
-	autosquash = true
-	autostash = true
