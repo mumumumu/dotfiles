@@ -1,0 +1,16 @@
+theme = Catppuccin Mocha
+
+font-family = Hack Nerd Font
+font-size = 10
+font-thicken = true
+
+# window-decoration = false
+macos-titlebar-style = hidden
+window-width = 232
+window-height = 80
+
+copy-on-select = true
+link-url = true
+
+# default keybinds
+# option+k=clear_screen
