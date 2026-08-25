@@ -29,3 +29,18 @@ on top, so the reviewer sees an isolated delta — do not squash it into earlier
 Diagnose the failure, fix it, repush, and keep waiting until it goes green. Report back on success
 or on a real blocker — not on every intermediate red. If a fix would change the intended behavior
 of the branch rather than repair a break, stop and ask instead.
+
+## Response Format
+
+- IMPORTANT: Always end your responses with a short summary sentence (under 200 characters) on its own line, preceded by "---". This summary will be used for notifications.
+- Example format:
+
+  ```
+  [Your full response here]
+
+  ---
+
+  Summary: Completed the database migration and updated 3 model files.
+  ```
+
+- The summary should capture the key outcome or status of what you just did.
