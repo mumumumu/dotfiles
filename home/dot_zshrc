@@ -47,24 +47,34 @@ for file in ~/.config/zsh/aliases/*.zsh; do
 done
 
 # Update PATH
+export HERMIT_BIN_INSTALL_DIR=~/.local/bin
+export PATH=~/.pulumi/bin:~/.local/bin:$PATH
 cdpath=($HOME/projects)
 
 eval "$(starship init zsh)"
 
 # bun completions
-[ -s "/home/jeff/.bun/_bun" ] && source "/home/jeff/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
+# pnpm (macOS: ~/Library/pnpm, Linux: ~/.local/share/pnpm)
+if [ -d "$HOME/Library/pnpm" ]; then
+  export PNPM_HOME="$HOME/Library/pnpm"
+elif [ -d "$HOME/.local/share/pnpm" ]; then
+  export PNPM_HOME="$HOME/.local/share/pnpm"
+fi
+if [ -n "$PNPM_HOME" ]; then
+  case ":$PATH:" in
+    *":$PNPM_HOME:"*) ;;
+    *) export PATH="$PNPM_HOME:$PATH" ;;
+  esac
+fi
+
 ## Work
 
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/home/jeff/projects/dbt/google-cloud-sdk/path.zsh.inc' ]; then . '/home/jeff/projects/dbt/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/home/jeff/projects/dbt/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/jeff/projects/dbt/google-cloud-sdk/completion.zsh.inc'; fi
-
-export HERMIT_BIN_INSTALL_DIR=~/.local/bin
-export PATH=~/.pulumi/bin:~/.local/bin:$PATH
+# Google Cloud SDK (only where installed)
+if [ -f "$HOME/projects/dbt/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/projects/dbt/google-cloud-sdk/path.zsh.inc"; fi
+if [ -f "$HOME/projects/dbt/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/projects/dbt/google-cloud-sdk/completion.zsh.inc"; fi
