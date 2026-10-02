@@ -1,0 +1,12 @@
+# Halloy config. Options: https://halloy.chat/configuration
+
+# Root key, must come before any section. Matches ghostty.
+theme = "catppuccin-mocha"
+
+[font]
+family = "Hack Nerd Font"
+
+[servers.liberachat]
+nickname = "mumu"
+server = "irc.libera.chat"
+channels = ["#halloy"]
