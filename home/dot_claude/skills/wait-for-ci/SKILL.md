@@ -74,7 +74,9 @@ Then place it in one of three buckets, because the response differs:
 
 - **Your bug** — the diff broke it. Fix it.
 - **Pre-existing** — already broken on `main`. Check before assuming otherwise; it's not this
-  branch's job, and say so rather than quietly fixing it.
+  branch's job, and say so rather than quietly fixing it. If `main` has since fixed it, rebase
+  onto `main` (`git fetch && git rebase origin/main`, then `git push --force-with-lease`) instead
+  of carrying the fix in the PR. Never merge `main` into the branch.
 - **Flake** — infra, timeout, network, a known-flaky test. Re-run once. If it fails the same way
   twice it isn't a flake.
 
