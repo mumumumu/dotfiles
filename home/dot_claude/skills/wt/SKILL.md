@@ -1,6 +1,7 @@
 ---
 name: wt
 description: "Start a new herdr git worktree from a Linear ticket id in any connected org (Mighty M-*, dili DILI-*). Resolves the ticket via that org's Linear MCP, builds a Linear-style branch slug, creates a herdr worktree on the branch without stealing focus, starts a background Claude Code session planning the ticket, and boots the docker stack in a second 'docker' tab. Use when the user gives a ticket id (e.g. M-745, DILI-312, 'start a worktree for M-745', '/wt DILI-312')."
+model: sonnet
 ---
 
 # wt — ticket → herdr worktree
@@ -49,12 +50,28 @@ connected and stop — never guess a tool or a title.
      trailing `-`.
    - Example: `M-745` "[POLICY] Update police report and insurance intake workflows" →
      `jeff/m-745-policy-update-police-report-and-insurance-intake-workflows` (matches Linear's URL slug).
+   - **Worktree name** = the branch slug with the `<branch-prefix>` stripped, i.e.
+     `m-745-policy-update-police-report-and-insurance-intake-workflows`. This is the workspace
+     label passed in step 5, so the worktree reads as the ticket it came from rather than a bare
+     id. Truncate to 60 chars on a `-` boundary if the title is long.
 
-5. **Create worktree.**
+5. **Create worktree.** Resolve the parent repo root first, then always pass it as `--cwd`:
 
    ```bash
-   herdr worktree create --branch "<branch>" --label "<id-lower>" --no-focus --json
+   dirname "$(git rev-parse --path-format=absolute --git-common-dir)"
    ```
+
+   `--git-common-dir` returns the *parent* repo's `.git` from inside a linked worktree as well as
+   from the repo itself, so this yields the same root either way.
+
+   ```bash
+   herdr worktree create --cwd "<repo-root>" --branch "<branch>" --label "<worktree-name>" --no-focus --json
+   ```
+
+   `--cwd` is not optional. Without it `herdr worktree create` branches off the *focused*
+   workspace, and if that happens to be another linked worktree it fails outright:
+   `linked_worktree_source — New and open worktree actions start from the repo parent workspace.`
+   Passing the resolved root makes the command work no matter which workspace has focus.
 
    `--no-focus` keeps the user's current pane focused — the new workspace runs in the background.
    Parse `result.workspace.workspace_id`, `result.root_pane.pane_id`, `result.worktree.path`.
@@ -79,16 +96,29 @@ connected and stop — never guess a tool or a title.
    `--cwd` already put the tab in the checkout, so the command needs no `cd`. Don't wait for the
    containers to come up — they boot in the background.
 
-7. **Start Claude Code in the worktree's root pane, in plan mode.**
+7. **Start Claude Code in the worktree's root pane.**
 
    ```bash
-   herdr agent start "<id-lower>" --kind claude --pane "<root_pane_id>" -- --permission-mode plan
+   herdr agent start "<id-lower>" --kind claude --pane "<root_pane_id>"
    ```
 
-   Plan mode, not auto: `useAutoModeDuringPlan` is on by default, so the auto-mode classifier
-   reviews the session's shell and MCP calls during planning instead of prompting. The instance
-   fetches the ticket and reads the repo unattended, and plan mode still structurally blocks edits
-   until the user approves — auto mode would rely on the step 8 prompt asking nicely.
+   The agent name stays the bare `<id-lower>` (e.g. `m-745`) — it's typed by hand in later
+   `herdr agent` calls, so it's deliberately short, unlike the worktree label.
+
+   No `--model`: the planning session uses the `settings.json` default. This skill runs on Sonnet
+   (frontmatter) because it is only glue, and that choice must not carry over to the session
+   that does the real reasoning.
+
+   No `--permission-mode plan`. Plan mode blocks the ticket fetch: it prompts for the
+   `mcp__linear-*__linear` call without consulting the allowlist, so the session sits waiting for
+   a human instead of planning. Verified on v2.1.246 — the allow rules show up in the plan-mode
+   session's `/permissions` list and are bypassed anyway, and picking "don't ask again" neither
+   writes a rule nor stops the next identical call from prompting. The default (auto) mode honours
+   them and calls Linear straight through.
+
+   The tradeoff is that auto mode has no structural block on edits — the classifier gates writes
+   and shell side effects, and the step 8 prompt asks for a plan rather than changes. Revisit if a
+   later version fixes plan mode's MCP handling.
 
    The pane must be at its shell prompt, which a freshly created worktree pane is. The command
    returns only once Herdr detects Claude ready for input (30s default timeout), so no polling is
@@ -111,11 +141,11 @@ connected and stop — never guess a tool or a title.
 
 ## Notes
 
-- **Worktree lands in the focused workspace's repo.** `herdr worktree create` (no `--cwd`) branches
-  off whatever repo is focused — so the ticket's org should match the current repo's project. If the
-  focused repo's repo name doesn't obviously match the ticket's org (e.g. a `DILI-*` ticket while
-  focused on `mighty-v3`), confirm the target repo with the user before creating, and pass
-  `--cwd <repo-path>` to `herdr worktree create` to point at the right repo.
+- **Check the repo matches the ticket's org.** Step 5's `--cwd` resolves the repo root from the
+  focused workspace, so the ticket's org should match that repo's project. If the repo name doesn't
+  obviously match the ticket's org (e.g. a `DILI-*` ticket while focused on `mighty-v3`), confirm
+  the target repo with the user before creating, and pass that repo's path as `--cwd` instead of
+  the resolved one.
 - Branch exists already → `herdr worktree create` errors; surface it, offer
   `herdr worktree open --branch <branch> --no-focus --json` to attach instead (and only start the
   Claude session if the user takes that offer — `worktree open` also returns
