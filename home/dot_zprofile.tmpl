@@ -4,7 +4,16 @@ export PYENV_ROOT="$HOME/.pyenv"
 eval "$(pyenv init -)"
 
 {{ if eq .chezmoi.os "linux" -}}
-eval "$(keychain --quiet --eval --agents ssh id_ed25519)"
+# keychain trusts its saved PID even after the agent has died and the number was
+# reused, so forget the saved agent if it no longer answers (ssh-add exits 2).
+() {
+  local dir=${KEYCHAIN_DIR:-$HOME/.keychain}
+  [[ -f $dir/$HOST-sh ]] || return 0
+  ( source $dir/$HOST-sh; ssh-add -l >/dev/null 2>&1; (( $? != 2 )) ) && return 0
+  rm -f $dir/$HOST-{sh,csh,fish}
+  unset SSH_AUTH_SOCK SSH_AGENT_PID
+}
+eval "$(keychain --quiet --eval id_ed25519)"
 {{ end -}}
 {{ if eq .chezmoi.os "darwin" -}}
 {{ output "/opt/homebrew/bin/brew" "shellenv" | trim }}
