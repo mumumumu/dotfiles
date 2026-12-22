@@ -1,3 +1,8 @@
+{{- if eq .chezmoi.os "linux" -}}
+# Use 1Password's SSH agent wherever it's running
+Match exec "test -S ~/.1password/agent.sock"
+  IdentityAgent ~/.1password/agent.sock
+{{ end -}}
 {{- if eq .chezmoi.os "darwin" }}
 Host *
   AddKeysToAgent yes

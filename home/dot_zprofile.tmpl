@@ -3,7 +3,11 @@ export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init -)"
 
-{{ if eq .chezmoi.os "linux" -}}
+{{ if eq .chezmoi.hostname "midori" -}}
+# 1Password holds the SSH key on this machine
+export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
+unset SSH_AGENT_PID
+{{ else if eq .chezmoi.os "linux" -}}
 # keychain trusts its saved PID even after the agent has died and the number was
 # reused, so forget the saved agent if it no longer answers (ssh-add exits 2).
 () {
