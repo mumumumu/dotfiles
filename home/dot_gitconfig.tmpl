@@ -1,0 +1,24 @@
+[user]
+	email = jeff@moo.dev
+	name = Jeff Mu
+[push]
+	autoSetupRemote = true
+[init]
+	defaultBranch = main
+[rebase]
+  autoSquash = true
+  autoStash = true
+[pull]
+	rebase = true
+{{- if eq .chezmoi.hostname "midori" }}
+
+# Sign commits with the SSH key in 1Password
+[user]
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHI4F1kV287hu4Tt0ymYxDiylk5Oll9oJp3atTOd77/8
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = /opt/1Password/op-ssh-sign
+[commit]
+	gpgsign = true
+{{- end }}
