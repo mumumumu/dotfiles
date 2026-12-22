@@ -1,0 +1,189 @@
+// niri config, ported from ~/.config/sway/config.
+// Changes apply as soon as this file is saved. Check it with: niri validate
+
+input {
+    keyboard {
+        xkb {
+            // Map caps lock to escape
+            options "caps:escape"
+        }
+        repeat-delay 200
+        repeat-rate 50
+    }
+    touchpad {
+        tap
+        accel-profile "flat"
+        accel-speed 1.0
+        scroll-factor 0.2
+    }
+}
+
+output "eDP-1" {
+    scale 1
+}
+
+layout {
+    gaps 10
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+    // Mod+R cycles through these
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+    // Everforest colors, matching yambar
+    focus-ring {
+        width 3
+        active-color "#a7c080"
+        inactive-color "#4d5960"
+        urgent-color "#e67e80"
+    }
+    border { off; }
+}
+
+prefer-no-csd
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// Workspaces, top to bottom
+workspace "term"
+workspace "web"
+workspace "notes"
+workspace "media"
+workspace "chat"
+workspace "rand"
+workspace "scratch" // stands in for sway's scratchpad
+
+// BEGIN startup
+spawn-at-startup "swaybg" "-m" "fill" "-i" "/home/jeff/.local/share/backgrounds/psyduck-wp.png"
+spawn-at-startup "yambar" "-c" "/home/jeff/.config/yambar/niri.yml"
+spawn-at-startup "pipewire"
+spawn-at-startup "easyeffects" "--gapplication-service"
+spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
+// Lock after 5 minutes idle, turn displays off after 10, and lock before suspend.
+// niri turns the displays back on by itself.
+spawn-sh-at-startup "lock='swaylock -f -F --indicator-idle-visible --indicator-radius 100 -i ~/.local/share/backgrounds/psyduck-wp.png'; exec swayidle -w timeout 300 \"$lock\" timeout 600 'niri msg action power-off-monitors' before-sleep \"$lock\" lock \"$lock\""
+spawn-at-startup "/home/jeff/.local/bin/herdr-app"
+spawn-at-startup "firefox"
+spawn-at-startup "/home/jeff/.local/bin/Obsidian.AppImage"
+// END startup
+
+// Only the herdr window opened at login goes to "term"; later ones open where you are.
+window-rule {
+    match app-id=r#"^herdr-app$"# at-startup=true
+    open-on-workspace "term"
+}
+window-rule {
+    match app-id=r#"(?i)^firefox$"#
+    open-on-workspace "web"
+    default-column-width { proportion 1.0; }
+}
+window-rule {
+    match app-id=r#"^obsidian$"#
+    open-on-workspace "notes"
+    default-column-width { proportion 1.0; }
+}
+window-rule {
+    match app-id=r#"^feishin$"#
+    open-on-workspace "media"
+}
+window-rule {
+    match app-id=r#"(?i)^firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+binds {
+    // Basics
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Return hotkey-overlay-title="Terminal" { spawn "ghostty"; }
+    Mod+D hotkey-overlay-title="App launcher" { spawn "fuzzel"; }
+    Mod+Shift+Q repeat=false { close-window; }
+    Mod+Shift+E { quit; }
+    Mod+O repeat=false { toggle-overview; }
+
+    // Move focus
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+
+    // Move windows
+    Mod+Shift+H     { move-column-left; }
+    Mod+Shift+J     { move-window-down; }
+    Mod+Shift+K     { move-window-up; }
+    Mod+Shift+L     { move-column-right; }
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Down  { move-window-down; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Right { move-column-right; }
+
+    // Workspaces
+    Mod+1 { focus-workspace "term"; }
+    Mod+2 { focus-workspace "web"; }
+    Mod+3 { focus-workspace "notes"; }
+    Mod+4 { focus-workspace "media"; }
+    Mod+5 { focus-workspace "chat"; }
+    Mod+6 { focus-workspace "rand"; }
+    Mod+Shift+1 { move-window-to-workspace "term" focus=false; }
+    Mod+Shift+2 { move-window-to-workspace "web" focus=false; }
+    Mod+Shift+3 { move-window-to-workspace "notes" focus=false; }
+    Mod+Shift+4 { move-window-to-workspace "media" focus=false; }
+    Mod+Shift+5 { move-window-to-workspace "chat" focus=false; }
+    Mod+Shift+6 { move-window-to-workspace "rand" focus=false; }
+    Mod+Tab       { focus-workspace-down; }
+    Mod+Shift+Tab { focus-workspace-up; }
+    Mod+Grave     { focus-workspace-previous; }
+    Mod+Minus       { focus-workspace "scratch"; }
+    Mod+Shift+Minus { move-window-to-workspace "scratch" focus=false; }
+
+    // Layout
+    Mod+F { fullscreen-window; }
+    Mod+M { maximize-column; }
+    Mod+C { center-column; }
+    Mod+W { toggle-column-tabbed-display; }
+    Mod+S hotkey-overlay-title="Stack the next window into this column" { consume-window-into-column; }
+    Mod+E hotkey-overlay-title="Split a window out of this column" { expel-window-from-column; }
+    Mod+Shift+Space { toggle-window-floating; }
+    Mod+Space       { switch-focus-between-floating-and-tiling; }
+
+    // Resize (niri has no resize mode)
+    Mod+R      { switch-preset-column-width; }
+    Mod+Ctrl+H { set-column-width "-5%"; }
+    Mod+Ctrl+L { set-column-width "+5%"; }
+    Mod+Ctrl+J { set-window-height "+5%"; }
+    Mod+Ctrl+K { set-window-height "-5%"; }
+
+    // Mouse wheel
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+
+    // Tools
+    Mod+Shift+A hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | fuzzel --dmenu -p 'Clipboard: ' | cliphist decode | wl-copy"; }
+    Mod+Backslash hotkey-overlay-title="1Password quick access" { spawn "1password" "--quick-access"; }
+    Print { screenshot-window write-to-disk=false; }
+    Mod+Shift+S { screenshot; }
+
+    // Lock and suspend (swayidle locks before suspend)
+    Mod+Escape hotkey-overlay-title="Lock and suspend" { spawn "loginctl" "suspend"; }
+    Mod+Shift+Escape hotkey-overlay-title="Lock" { spawn "loginctl" "lock-session"; }
+    Mod+XF86AudioMedia hotkey-overlay-title=null { spawn "loginctl" "lock-session"; }
+
+    // Media keys, which also work while locked
+    XF86AudioMute         allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioLowerVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioRaiseVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1.2" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioPrev         allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioPlay         allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext         allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "10%-"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "10%+"; }
+}
