@@ -1,0 +1,302 @@
+# Typical laptop setup, with wifi, brightness, battery etc, for
+# i3/Sway.
+
+# For X11/i3, you'll want to replace calls to swaymsg with i3-msg, and
+# the sway-xkb module with the xkb module.
+
+# Everforest Color Palette
+bg_dim: &bg_dim 293136ff
+bg0: &bg0 333c43ff
+bg1: &bg1 3a464cff
+bg2: &bg2 434f55ff
+bg3: &bg3 4d5960ff
+bg4: &bg4 555f66ff
+bg5: &bg5 5d6b66ff
+bg_visual: &bg_visual 5c3f4fff
+bg_red: &bg_red 59464cff
+bg_green: &bg_green 48584eff
+bg_blue: &bg_blue 3f5865dd
+bg_yellow: &bg_yellow 55544aff
+fg: &fg d3c6aaff
+red: &red e67e80ff
+orange: &orange e69875ff
+yellow: &yellow dbbc7fff
+green: &green a7c080ff
+aqua: &aqua 83c092ff
+blue: &blue 7fbbb3ff
+purple: &purple d699b6ff
+grey0: &grey0 7a8478ff
+grey1: &grey1 859289ff
+grey2: &grey2 9da9a0ff
+statusline1: &statusline1 a7c080ff
+statusline2: &statusline2 d3c6aaff
+statusline3: &statusline3 e67e80ff
+
+std_underline: &std_underline { underline: { size: 5, color: *orange } }
+
+separator: &separator
+  - label:
+      content:
+        string:
+          text: ""
+
+# workspaces
+ws-term: &ws-term "term"
+ws-web: &ws-web "web"
+ws-notes: &ws-notes "notes"
+ws-media: &ws-media "media"
+ws-chat: &ws-chat "chat"
+ws-rand: &ws-rand "rand"
+
+# This is THE bar configuration
+bar:
+  height: 30
+  location: top
+  spacing: 10
+  margin: 10
+
+  # Default fontIcon
+  font: Hack Nerd Font:pixelsize=16
+
+  foreground: *fg
+  background: *bg_blue
+
+  left:
+    - i3:
+        persistent:
+          - *ws-term
+          - *ws-web
+          - *ws-notes
+          - *ws-media
+          - *ws-chat
+          - *ws-rand
+        anchors: # Not used (directly) by f00bar; used here to avoid duplication
+          - string:
+              &i3_common {
+                margin: 20,
+                on-click: "swaymsg --quiet workspace {name}",
+              }
+          - string: &default { <<: *i3_common, text: "? {name}" }
+          - string: &main { <<: *i3_common, text: "  {name}" }
+          - string: &web { <<: *i3_common, text: "  {name}" }
+          - string: &notes { <<: *i3_common, text: "  {name}" }
+          - string: &media { <<: *i3_common, text: "  {name}" }
+          - string: &chat { <<: *i3_common, text: "  {name}" }
+          - string: &rand { <<: *i3_common, text: "  {name}" }
+          - focused:
+              &focused #deco: {stack: [background: {color: a7c080ff}, <<: *std_underline]}
+              deco: { stack: [<<: *std_underline] }
+          - invisible: &invisible { foreground: *fg }
+          - urgent: &urgent
+              foreground: *bg_dim
+              deco: { stack: [background: { color: *red }] }
+          - empty: &empty { foreground: *grey1 }
+        content:
+          *ws-term:
+            map:
+              conditions:
+                empty: { string: { <<: [*main, *empty] } }
+                state == focused: { string: { <<: [*main, *focused] } }
+                state == unfocused: { string: { <<: *main } }
+                state == invisible: { string: { <<: [*main, *invisible] } }
+                state == urgent: { string: { <<: [*main, *urgent] } }
+          *ws-web:
+            map:
+              conditions:
+                empty: { string: { <<: [*web, *empty] } }
+                state == focused: { string: { <<: [*web, *focused] } }
+                state == unfocused: { string: { <<: *web } }
+                state == invisible: { string: { <<: [*web, *invisible] } }
+                state == urgent: { string: { <<: [*web, *urgent] } }
+          *ws-notes:
+            map:
+              conditions:
+                empty: { string: { <<: [*notes, *empty] } }
+                state == focused: { string: { <<: [*notes, *focused] } }
+                state == unfocused: { string: { <<: *notes } }
+                state == invisible: { string: { <<: [*notes, *invisible] } }
+                state == urgent: { string: { <<: [*notes, *urgent] } }
+          *ws-media:
+            map:
+              conditions:
+                empty: { string: { <<: [*media, *empty] } }
+                state == focused: { string: { <<: [*media, *focused] } }
+                state == unfocused: { string: { <<: *media } }
+                state == invisible: { string: { <<: [*media, *invisible] } }
+                state == urgent: { string: { <<: [*media, *urgent] } }
+          *ws-chat:
+            map:
+              conditions:
+                empty: { string: { <<: [*chat, *empty] } }
+                state == focused: { string: { <<: [*chat, *focused] } }
+                state == unfocused: { string: { <<: *chat } }
+                state == invisible: { string: { <<: [*chat, *invisible] } }
+                state == urgent: { string: { <<: [*chat, *urgent] } }
+          *ws-rand:
+            map:
+              conditions:
+                empty: { string: { <<: [*rand, *empty] } }
+                state == focused: { string: { <<: [*rand, *focused] } }
+                state == unfocused: { string: { <<: *rand } }
+                state == invisible: { string: { <<: [*rand, *invisible] } }
+                state == urgent: { string: { <<: [*rand, *urgent] } }
+          "":
+            map:
+              conditions:
+                state == focused: { string: { <<: [*default, *focused] } }
+                state == unfocused: { string: { <<: *default } }
+                state == invisible: { string: { <<: [*default, *invisible] } }
+                state == urgent: { string: { <<: [*default, *urgent] } }
+
+  center:
+    - script:
+        path: /usr/sbin/playerctl
+        poll-interval: 1000
+        args:
+          - "--follow"
+          - "metadata"
+          - "-f"
+          - |
+            status|string|{{status}}
+            artist|string|{{artist}}
+            album|string|{{album}}
+            title|string|{{title}}
+        content:
+          map:
+            conditions:
+              status == Paused:
+                string:
+                  text: "󰏤 {artist} - {album} - {title}"
+                  max: 60
+              status == Playing:
+                string:
+                  text: "󰐊 {artist} - {album} - {title}"
+                  max: 60
+  #    - foreign-toplevel:
+  #        content:
+  #          map:
+  #            conditions:
+  #              ~activated: {empty: {}}
+  #              activated:
+  #                - string: {text: "{title}", foreground: *yellow, max: 60}
+
+  right:
+    - cpu:
+        poll-interval: 2500
+        content:
+          map:
+            conditions:
+              id < 0:
+                - string: { text: "󰍛 CPU ", foreground: *purple }
+                - string: { text: "{cpu}%" }
+    - <<: *separator
+    - mem:
+        poll-interval: 2500
+        content:
+          - string: { text: " RAM ", foreground: *blue }
+          - string: { text: "{percent_used}%" }
+    - <<: *separator
+    - network:
+        poll-interval: 1000
+        content:
+          map:
+            default: { empty: {} }
+            conditions:
+              name == wlp1s0:
+                map:
+                  conditions:
+                    ~carrier: { empty: {}}
+                    carrier:
+                      map:
+                        default: { string: { text: "󱚵 ", foreground: *red } }
+                        conditions:
+                          state == up:
+                            - string: { text: " ", foreground: *green, right-margin: 5 }
+                            - string: { text: "{ssid}" }
+    - <<: *separator
+    - pipewire:
+        content:
+          map:
+            conditions:
+              type == sink:
+                map:
+                  conditions:
+                    muted: { string: { text: "󰝟 muted", foreground: *red } }
+                    ~muted:
+                      list:
+                        items:
+                          - ramp:
+                              tag: cubic_volume
+                              items:
+                                - string: { text: " ", foreground: *grey1 }
+                                - string: { text: " ", foreground: *grey1 }
+                                - string: { text: " ", foreground: *grey1 }
+                                - string: { text: " ", foreground: *grey1 }
+                                - string: { text: " ", foreground: *grey1 }
+                          - string: { text: "{cubic_volume}%" }
+    - <<: *separator
+    - backlight:
+        name: amdgpu_bl0
+        content:
+          list:
+            items:
+              - ramp:
+                  tag: percent
+                  items:
+                    - string: { text: "󱩎 ", foreground: *yellow }
+                    - string: { text: "󱩐 ", foreground: *yellow }
+                    - string: { text: "󱩒 ", foreground: *yellow }
+                    - string: { text: "󱩔 ", foreground: *yellow }
+                    - string: { text: "󱩖 ", foreground: *yellow }
+              - string: { text: "{percent}%" }
+    - <<: *separator
+    - battery:
+        name: BAT1
+        poll-interval: 30000
+        anchors:
+          discharging: &discharging
+            list:
+              items:
+                - ramp:
+                    tag: capacity
+                    items:
+                      - string:
+                          { text: " ", right-margin: 5, foreground: *red }
+                      - string:
+                          { text: " ", right-margin: 5, foreground: *orange }
+                      - string:
+                          { text: " ", right-margin: 5, foreground: *yellow }
+                      - string:
+                          { text: " ", right-margin: 5, foreground: *green }
+                      - string:
+                          { text: " ", right-margin: 5, foreground: *aqua }
+                - string: { text: "{capacity}%" }
+                #- string: {text: "{capacity}% {estimate}"}
+        content:
+          map:
+            conditions:
+              state == unknown:
+                <<: *discharging
+              state == discharging:
+                <<: *discharging
+              state == charging:
+                - string: { text: " ", foreground: *aqua }
+                - string: { text: "{capacity}% {estimate}" }
+              state == full:
+                - string: { text: " ", foreground: *aqua }
+                - string: { text: "{capacity}%" }
+    - <<: *separator
+    - clock:
+        date-format: "%a %b %d"
+        #date-format: "%a %-m/%d"
+        time-format: "%-I:%M %p"
+        content:
+          - string: { text: " ", foreground: *orange, right-margin: 5 }
+          - string: { text: "{date} {time}" }
+#    - <<: *separator
+#    - label:
+#        content:
+#          string:
+#            on-click: systemctl poweroff
+#            text: " "
+#            foreground: *red
