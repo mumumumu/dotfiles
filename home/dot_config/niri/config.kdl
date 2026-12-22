@@ -33,7 +33,7 @@ layout {
         proportion 0.66667
         proportion 1.0
     }
-    // Everforest colors, matching yambar
+    // Everforest colors, matching Waybar
     focus-ring {
         width 3
         active-color "#a7c080"
@@ -61,14 +61,14 @@ workspace "scratch" // stands in for sway's scratchpad
 
 // BEGIN startup
 spawn-at-startup "swaybg" "-m" "fill" "-i" "/home/jeff/.local/share/backgrounds/psyduck-wp.png"
-spawn-at-startup "yambar" "-c" "/home/jeff/.config/yambar/niri.yml"
+spawn-at-startup "waybar"
 spawn-at-startup "pipewire"
 spawn-at-startup "easyeffects" "--gapplication-service"
 spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 // Lock after 5 minutes idle, turn displays off after 10, and lock before suspend.
 // niri turns the displays back on by itself.
 spawn-sh-at-startup "lock='swaylock -f -F --indicator-idle-visible --indicator-radius 100 -i ~/.local/share/backgrounds/psyduck-wp.png'; exec swayidle -w timeout 300 \"$lock\" timeout 600 'niri msg action power-off-monitors' before-sleep \"$lock\" lock \"$lock\""
-spawn-at-startup "1password" "--silent" // also provides the SSH agent
+spawn-sh-at-startup "sleep 3; exec 1password --silent" // after the tray is up; also provides the SSH agent
 spawn-at-startup "/home/jeff/.local/bin/herdr-app"
 spawn-at-startup "firefox"
 spawn-at-startup "/home/jeff/.local/bin/Obsidian.AppImage"
