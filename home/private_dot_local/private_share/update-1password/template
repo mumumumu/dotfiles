@@ -1,0 +1,44 @@
+# Template file for '1password'
+pkgname=1password
+version=8.12.50
+revision=1
+archs="x86_64"
+short_desc="Password manager"
+maintainer="Orphaned <orphan@voidlinux.org>"
+license="custom:Proprietary"
+homepage="https://www.1password.com"
+
+distfiles="https://downloads.1password.com/linux/tar/stable/x86_64/1password-${version}.x64.tar.gz"
+# Checksum of the tarball, whose .sig was verified against 1Password's signing key
+# 3FEF9748469ADBE15DA7CA80AC2D62742012EA22. Check that again when updating.
+checksum=d39d87831d254da417a82d490721df63ce6e61609c2cc56c99ca8c9eb714626f
+_resources="opt/1Password/resources"
+system_groups="_onepassword"
+repository=nonfree
+restricted=yes
+nostrip=yes
+noshlibprovides=yes
+
+do_install() {
+	vmkdir opt/1Password
+	vlicense ${FILESDIR}/EULA
+	vcopy "*" opt/1Password
+
+	# Install the icons
+	for _s in 32 64 256 512; do
+		# Create xdg directory
+		vmkdir usr/share/icons/hicolor/${_s}x${_s}/apps
+
+		# Copy the 1Password icon
+		mv  ${DESTDIR}/${_resources}/icons/hicolor/${_s}x${_s}/apps/1password.png \
+		    ${DESTDIR}/usr/share/icons/hicolor/${_s}x${_s}/apps/1password.png
+	done
+
+	# Install the .desktop file
+	vmkdir usr/share/applications
+	mv ${DESTDIR}/${_resources}/com.onepassword.OnePassword.desktop \
+	   ${DESTDIR}/usr/share/applications/
+
+	vinstall resources/custom_allowed_browsers 644 usr/share/doc/1password/examples/
+	vbin "${FILESDIR}/1password"
+}

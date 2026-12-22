@@ -70,6 +70,7 @@ spawn-at-startup "mako" // notifications
 spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1" // password prompts
 spawn-at-startup "wlsunset" "-S" "07:00" "-s" "19:00" "-d" "1800" // warmer colors at night
 spawn-sh-at-startup "sleep 3; exec 1password --silent" // after the tray is up; also provides the SSH agent
+spawn-sh-at-startup "[ -x ~/.local/bin/update-1password ] && exec ~/.local/bin/update-1password --notify" // Void doesn't package it
 spawn-at-startup "/home/jeff/.local/bin/herdr-app"
 spawn-at-startup "firefox"
 spawn-at-startup "/home/jeff/.local/bin/Obsidian.AppImage"
