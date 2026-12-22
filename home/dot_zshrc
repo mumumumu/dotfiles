@@ -39,7 +39,6 @@ alias v=nvim
 alias vf="fd --type f --hidden --exclude .git --print0 | fzf-tmux -p --reverse --read0 --print0 --exit-0 | xargs -r -0 nvim"
 alias l="ls -la --color=auto"
 alias so="source ~/.zshrc"
-alias awsume=". awsume"
 
 # Load Aliases
 for file in ~/.config/zsh/aliases/*.zsh; do
@@ -48,17 +47,20 @@ done
 
 # Update PATH
 export HERMIT_BIN_INSTALL_DIR=~/.local/bin
-export PATH=~/.pulumi/bin:~/.local/bin:$PATH
+typeset -U path PATH  # no duplicate entries
+export PATH=~/.local/bin:$PATH
+[ -d ~/.pulumi/bin ] && export PATH=~/.pulumi/bin:$PATH
+(( $+commands[awsume] )) && alias awsume=". awsume"
 cdpath=($HOME/projects)
 
 eval "$(starship init zsh)"
 
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+# bun (only where installed)
+if [ -d "$HOME/.bun" ]; then
+  export BUN_INSTALL="$HOME/.bun"
+  export PATH="$BUN_INSTALL/bin:$PATH"
+  [ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
+fi
 
 # pnpm (macOS: ~/Library/pnpm, Linux: ~/.local/share/pnpm)
 if [ -d "$HOME/Library/pnpm" ]; then
