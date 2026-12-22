@@ -65,9 +65,10 @@ spawn-at-startup "waybar"
 spawn-at-startup "pipewire"
 spawn-at-startup "easyeffects" "--gapplication-service"
 spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
-// Lock after 5 minutes idle, turn displays off after 10, and lock before suspend.
-// niri turns the displays back on by itself.
-spawn-sh-at-startup "lock='swaylock -f -F --indicator-idle-visible --indicator-radius 100 -i ~/.local/share/backgrounds/psyduck-wp.png'; exec swayidle -w timeout 300 \"$lock\" timeout 600 'niri msg action power-off-monitors' before-sleep \"$lock\" lock \"$lock\""
+spawn-at-startup "/home/jeff/.config/niri/idle.sh" // lock, screen off and suspend when idle
+spawn-at-startup "mako" // notifications
+spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1" // password prompts
+spawn-at-startup "wlsunset" "-S" "07:00" "-s" "19:00" "-d" "1800" // warmer colors at night
 spawn-sh-at-startup "sleep 3; exec 1password --silent" // after the tray is up; also provides the SSH agent
 spawn-at-startup "/home/jeff/.local/bin/herdr-app"
 spawn-at-startup "firefox"
@@ -172,6 +173,10 @@ binds {
     Mod+Backslash hotkey-overlay-title="1Password quick access" { spawn "1password" "--quick-access"; }
     Print { screenshot-window write-to-disk=false; }
     Mod+Shift+S { screenshot; }
+
+    // Notifications
+    Mod+N hotkey-overlay-title="Dismiss notifications" { spawn "makoctl" "dismiss" "--all"; }
+    Mod+Shift+N hotkey-overlay-title="Bring back the last notification" { spawn "makoctl" "restore"; }
 
     // Lock and suspend (swayidle locks before suspend)
     Mod+Escape hotkey-overlay-title="Lock and suspend" { spawn "loginctl" "suspend"; }
