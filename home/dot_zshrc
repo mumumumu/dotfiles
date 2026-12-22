@@ -80,3 +80,8 @@ fi
 # Google Cloud SDK (only where installed)
 if [ -f "$HOME/projects/dbt/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/projects/dbt/google-cloud-sdk/path.zsh.inc"; fi
 if [ -f "$HOME/projects/dbt/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/projects/dbt/google-cloud-sdk/completion.zsh.inc"; fi
+
+# niri: terminals inside herdr don't inherit its socket, so find the newest one
+if [[ -n "$XDG_RUNTIME_DIR" && ! -S "$NIRI_SOCKET" ]]; then
+  () { [[ -n "$1" ]] && export NIRI_SOCKET="$1" } $XDG_RUNTIME_DIR/niri.*.sock(N=om)
+fi
