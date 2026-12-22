@@ -19,11 +19,14 @@ for file in ~/.config/zsh/key-bindings/*.zsh; do
 done
 
 # History
-export HISTSIZE=10000
-export SAVEHIST=10000
+export HISTSIZE=100000
+export SAVEHIST=100000
 export HISTFILE=~/.zsh_history
 setopt SHARE_HISTORY
 setopt INC_APPEND_HISTORY    # write after each command
+setopt HIST_IGNORE_ALL_DUPS  # keep only the latest copy of a command
+setopt HIST_IGNORE_SPACE     # skip commands that start with a space
+setopt HIST_REDUCE_BLANKS
 
 # FZF
 export FZF_DEFAULT_COMMAND="fd --type file --follow --hidden --exclude .git --color=always"
@@ -85,3 +88,16 @@ if [ -f "$HOME/projects/dbt/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOM
 if [[ -n "$XDG_RUNTIME_DIR" && ! -S "$NIRI_SOCKET" ]]; then
   () { [[ -n "$1" ]] && export NIRI_SOCKET="$1" } $XDG_RUNTIME_DIR/niri.*.sock(N=om)
 fi
+
+# z <name> jumps to a folder you've used before
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+
+# Plugins, where installed (Linux and Homebrew paths). Syntax highlighting must be last.
+() {
+  local plugin dir
+  for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    for dir in /usr/share/zsh/plugins /opt/homebrew/share; do
+      [[ -r $dir/$plugin/$plugin.zsh ]] && source $dir/$plugin/$plugin.zsh && break
+    done
+  done
+}
