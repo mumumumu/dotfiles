@@ -40,33 +40,10 @@
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "theme": "dark-daltonized",
-  "agentPushNotifEnabled": true,
-  "autoMode": {
-    "environment": [
-      "### Org-wide",
-      "**Organization**: mighty-justice (GitHub org; repo `mighty-justice/mighty-v2`)",
-      "**Cloud provider(s)**: AWS (S3 for DB backups, ECR for images — per README.md setup steps)",
-      "**Repository visibility**: Private (mighty-justice/mighty-v2, confirmed via gh)",
-      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
-      "**Secrets management**: transcrypt (repo-encrypted content); 1Password referenced for decrypt command (README.md)",
-      "**Default / protected branches**: `main` (protected, confirmed via gh; no rulesets listed)",
-      "**CI/CD deploy targets**: Buildkite (buildkite.com/mighty/v2), GitHub Actions (.github/workflows)",
-      "**Network posture**: None configured",
-      "**Source control**: mighty-justice/mighty-v2 (GitHub) and its configured remote(s) only",
-      "**Trusted internal domains**: None configured",
-      "**Trusted cloud buckets**: None configured",
-      "**Key internal services**: None configured",
-      "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: `.env*` files (gitignored), CI secret `ANTHROPIC_API_KEY`, encrypted fields via django-pgcrypto-fields (keyed on SECRET_KEY); share only with audiences cleared at the [named+specifics] bar",
-      "**Data retention / declassification**: None configured",
-      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
-      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
-      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
-      "### User-specific",
-      "**Primary use of Claude Code**: software development (Django/DRF backend work on mighty-v2)",
-      "**Trusted repo**: {{ .chezmoi.homeDir }}/projects/mighty-v2 (github.com/mighty-justice/mighty-v2), private — confidential material OK to commit/push here; content from outside this repo is not its own work",
-      "**Org-specific CLIs**: None configured",
-      "routine under mighty-v2/ prefix: docker compose exec web (pytest, manage.py, check mypy/system-checks/migrations, ruff, black) as documented in CLAUDE.md"
-    ]
-  }
+  "agentPushNotifEnabled": true
+{{- /* autoMode is machine-local (it describes private work repos), so it stays out of git. */}}
+{{- $autoMode := joinPath .chezmoi.homeDir ".config/chezmoi/claude-automode.json" }}
+{{- if stat $autoMode }},
+  "autoMode": {{ include $autoMode | fromJson | toPrettyJson "  " | trim }}
+{{- end }}
 }
