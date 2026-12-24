@@ -29,29 +29,12 @@ window#waybar {
   background: #e67e80;
 }
 
-/* Only show scratch when something's in it */
-#workspaces button#niri-workspace-scratch.empty:not(.focused) {
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-#workspaces button#niri-workspace-scratch.empty:not(.focused) label { font-size: 0; }
-
-/* niri always keeps one spare, unnamed workspace after the 7 named ones */
-#workspaces button#niri-workspace-8.empty:not(.focused),
-#workspaces button#niri-workspace-9.empty:not(.focused),
-#workspaces button#niri-workspace-10.empty:not(.focused) {
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-#workspaces button#niri-workspace-8.empty:not(.focused) label,
-#workspaces button#niri-workspace-9.empty:not(.focused) label,
-#workspaces button#niri-workspace-10.empty:not(.focused) label { font-size: 0; }
-
 #cpu, #memory, #network, #wireplumber, #backlight, #battery,
 #idle_inhibitor, #clock, #tray, #bluetooth, #custom-updates, #custom-dnd,
 #custom-power, #custom-tailscale, #mpris { padding: 0 10px; }
+
+/* Gaps between groups: system | connections | controls | clock | tray and power */
+#network, #wireplumber, #clock, #tray { margin-left: 14px; }
 
 #privacy { padding: 0 6px; }
 #privacy-item {

@@ -47,6 +47,7 @@
     "on-click": "~/.config/niri/popup.sh updates ~/.config/waybar/updates.sh install"
   },
   "niri/workspaces": {
+    "hide-empty": true,
     "format": "{icon} {value}",
     "format-icons": {
       "term": "",
@@ -76,17 +77,17 @@
   },
   "memory": {
     "interval": 3,
-    "format": "<span color='#7fbbb3'></span>  {percentage}%",
+    "format": "<span color='#7fbbb3'></span> {percentage}%",
     "tooltip-format": "{used:0.1f} of {total:0.1f} GiB used",
     "on-click": "~/.config/niri/popup.sh btop btop"
   },
   "network": {
     "interval": 5,
-    "format-wifi": "<span color='#a7c080'></span>  {essid}",
-    "format-ethernet": "<span color='#a7c080'></span> {ifname}",
+    "format-wifi": "<span color='#a7c080'></span>",
+    "format-ethernet": "<span color='#a7c080'></span>",
     "format-disconnected": "<span color='#e67e80'>󱚵</span> offline",
-    "max-length": 30,
-    "tooltip-format-wifi": "{signalStrength}% signal\n{ipaddr} on {ifname}",
+    "tooltip-format-ethernet": "{ipaddr} on {ifname}",
+    "tooltip-format-wifi": "{essid}\n{signalStrength}% signal\n{ipaddr} on {ifname}",
     "on-click": "~/.config/niri/popup.sh impala impala"
   },
   "custom/tailscale": {
@@ -127,7 +128,7 @@
     "on-click-right": "pwvucontrol"
   },
   "backlight": {
-    "format": "<span color='#dbbc7f'>{icon}</span> {percent}%",
+    "format": "<span color='#dbbc7f'>{icon}</span>",
     "format-icons": [
       "󱩎",
       "󱩐",
@@ -135,7 +136,7 @@
       "󱩔",
       "󱩖"
     ],
-    "tooltip": false,
+    "tooltip-format": "Brightness {percent}%",
     "on-scroll-up": "brightnessctl set 2%+",
     "on-scroll-down": "brightnessctl --min-value=1 set 2%-"
   },
@@ -146,9 +147,9 @@
       "warning": 25,
       "critical": 10
     },
-    "format": "<span color='#a7c080'>{icon}</span>  {capacity}%",
-    "format-warning": "<span color='#e69875'>{icon}</span>  {capacity}%",
-    "format-critical": "{icon}  {capacity}%",
+    "format": "<span color='#a7c080'>{icon}</span> <span size='50%'> </span>{capacity}%",
+    "format-warning": "<span color='#e69875'>{icon}</span> <span size='50%'> </span>{capacity}%",
+    "format-critical": "{icon} <span size='50%'> </span>{capacity}%",
     "format-charging": "<span color='#83c092'></span> {capacity}%",
     "format-icons": [
       "",
@@ -181,7 +182,7 @@
     "tooltip-format-deactivated": "Locks after 5 minutes idle"
   },
   "clock": {
-    "format": "<span color='#e69875'></span> {:%a %b %d %I:%M %p}",
+    "format": "{:%a %b %d %I:%M %p}",
     "tooltip-format": "<tt>{calendar}</tt>"
   },
   "tray": {
