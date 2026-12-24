@@ -20,10 +20,10 @@
     "bluetooth",
     "wireplumber",
     "backlight",
-    "battery",
     "custom/dnd",
     "idle_inhibitor",
     "custom/weather",
+    "battery",
     "clock",
     "tray",
     "custom/power"
