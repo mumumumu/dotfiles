@@ -1,4 +1,6 @@
 {{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "void")) }}
 # update-1password only makes sense on Void
 .local
+# Herdr's default keys differ on macOS
+.config/herdr-app
 {{- end }}
