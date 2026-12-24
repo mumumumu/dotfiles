@@ -23,6 +23,7 @@
     "battery",
     "custom/dnd",
     "idle_inhibitor",
+    "custom/weather",
     "clock",
     "tray",
     "custom/power"
@@ -178,6 +179,12 @@
     },
     "tooltip-format-activated": "Staying awake: no automatic lock",
     "tooltip-format-deactivated": "Locks after 5 minutes idle"
+  },
+  "custom/weather": {
+    "exec": "~/.config/waybar/weather.sh",
+    "return-type": "json",
+    "interval": 60, // the script itself only goes online every 30 minutes
+    "hide-empty-text": true
   },
   "clock": {
     "format": "{:%a %b %d %I:%M %p}",

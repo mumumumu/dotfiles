@@ -31,10 +31,10 @@ window#waybar {
 
 #cpu, #memory, #network, #wireplumber, #backlight, #battery,
 #idle_inhibitor, #clock, #tray, #bluetooth, #custom-updates, #custom-dnd,
-#custom-power, #custom-tailscale, #mpris { padding: 0 10px; }
+#custom-power, #custom-tailscale, #custom-weather, #mpris { padding: 0 10px; }
 
-/* Gaps between groups: system | connections | controls | clock | tray and power */
-#network, #wireplumber, #clock, #tray { margin-left: 14px; }
+/* Gaps between groups: system | connections | controls | weather | clock | tray and power */
+#network, #wireplumber, #custom-weather, #clock, #tray { margin-left: 14px; }
 
 #privacy { padding: 0 6px; }
 #privacy-item {
