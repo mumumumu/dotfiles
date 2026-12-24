@@ -1,0 +1,7 @@
+# The mouse pointer set in ~/.config/niri/config.kdl. Void only: .local is
+# ignored elsewhere (see .chezmoiignore).
+[".local/share/icons/Bibata-Modern-Ice"]
+    type = "archive"
+    url = "https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz"
+    stripComponents = 1
+    checksum.sha256 = "a68cae60c4dc706350e194ebc91c5fe48bc7bc9d59e119555834a2a7ee5078ef"

@@ -18,6 +18,14 @@ input {
     }
 }
 
+// Some GTK apps use these instead, so keep them the same:
+//   gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Ice
+//   gsettings set org.gnome.desktop.interface cursor-size 20
+cursor {
+    xcursor-theme "Bibata-Modern-Ice" // or Bibata-Modern-Classic (black); must be installed in ~/.local/share/icons
+    xcursor-size 20
+}
+
 output "eDP-1" {
     scale 1.25
 }
