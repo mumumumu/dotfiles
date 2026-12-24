@@ -32,8 +32,13 @@ const KEYS = {
   t: cmd("mod.open", { name: "picker" }),
   w: cmd("mod.open", { name: "picker" }),
   $: cmd("space.rename"),
+  N: cmd("space.new"),
+  X: cmd("space.close"), // asks first by itself
   "(": cmd("space.prev"),
   ")": cmd("space.next"),
+  a: cmd("agent.next"),
+  A: cmd("agent.prev"),
+  b: cmd("layout.toggle", { id: "sidebar" }),
   d: cmd("window.close"),
   s: cmd("terminal.send_key", { keys: "ctrl-s" }),
   "/": cmd("terminal.search"),
@@ -50,12 +55,14 @@ const REPEAT = {
 for (const [key, direction] of [["h", "left"], ["j", "down"], ["k", "up"], ["l", "right"]]) {
   KEYS[key] = cmd("pane.go", { direction });
   KEYS[direction] = KEYS[key];
+  KEYS[key.toUpperCase()] = cmd("pane.swap", { direction });
   REPEAT[`ctrl-${key}`] = cmd("pane.resize", { direction, px: 40 });
 }
 
 const HINTS = [
   ["c", "new tab"], ["n / p", "next / previous tab"], ["1-9", "go to tab"], [",", "rename tab"],
-  ['% / "', "split right / down"], ["h j k l", "move between panes"], ["ctrl h j k l", "resize pane"], ["z", "zoom pane"],
+  ['% / "', "split right / down"], ["h j k l", "move between panes"], ["ctrl h j k l", "resize pane"], ["H J K L", "swap panes"],
+  ["z", "zoom pane"], ["b", "show or hide sidebar"], ["a / A", "next / previous agent"], ["N / X", "new / close space"],
   ["x / &", "close pane / tab"], ["S", "go to a space or tab"], ["d", "close the window"], ["s", "send ctrl-s"],
 ];
 
