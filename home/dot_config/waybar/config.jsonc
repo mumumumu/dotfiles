@@ -16,6 +16,7 @@
     "cpu",
     "memory",
     "network",
+    "custom/tailscale",
     "bluetooth",
     "wireplumber",
     "backlight",
@@ -87,6 +88,18 @@
     "max-length": 30,
     "tooltip-format-wifi": "{signalStrength}% signal\n{ipaddr} on {ifname}",
     "on-click": "~/.config/niri/popup.sh impala impala"
+  },
+  "custom/tailscale": {
+    "exec": "~/.config/waybar/tailscale.sh",
+    "return-type": "json",
+    "interval": 15,
+    "signal": 10,
+    "format": "{icon}",
+    "format-icons": {
+      "on": "<span color='#a7c080'>󰖂</span>",
+      "off": "<span color='#859289'>󰖂</span>"
+    },
+    "on-click": "~/.config/waybar/tailscale.sh menu"
   },
   "bluetooth": {
     "format": "<span color='#7fbbb3'>󰂯</span>",

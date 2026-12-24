@@ -51,7 +51,7 @@ window#waybar {
 
 #cpu, #memory, #network, #wireplumber, #backlight, #battery,
 #idle_inhibitor, #clock, #tray, #bluetooth, #custom-updates, #custom-dnd,
-#custom-power, #mpris { padding: 0 10px; }
+#custom-power, #custom-tailscale, #mpris { padding: 0 10px; }
 
 #privacy { padding: 0 6px; }
 #privacy-item {
