@@ -12,8 +12,8 @@ input {
     }
     touchpad {
         tap
-        accel-profile "flat"
-        accel-speed 1.0
+        accel-profile "adaptive"
+        accel-speed 0.4
         scroll-factor 0.2
     }
 }
