@@ -67,6 +67,8 @@ spawn-at-startup "easyeffects" "--gapplication-service"
 spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 spawn-at-startup "/home/jeff/.config/niri/idle.sh" // lock, screen off and suspend when idle
 spawn-at-startup "mako" // notifications
+spawn-at-startup "/home/jeff/.config/niri/osd.sh" "daemon" // volume and brightness popup
+spawn-at-startup "batsignal" "-n" "BAT1" "-w" "20" "-c" "10" "-d" "5" "-D" "notify-send -u critical -a batsignal 'Battery at 5%' 'Plug in now.'" // low battery warnings
 spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1" // password prompts
 spawn-at-startup "wlsunset" "-S" "07:00" "-s" "19:00" "-d" "1800" // warmer colors at night
 spawn-sh-at-startup "sleep 3; exec 1password --silent" // after the tray is up; also provides the SSH agent
@@ -98,6 +100,20 @@ window-rule {
 window-rule {
     match app-id=r#"(?i)^firefox$"# title="^Picture-in-Picture$"
     open-floating true
+}
+
+// Opened from Waybar
+window-rule {
+    match app-id=r#"^popup\."#
+    match app-id=r#"^com\.saivert\.pwvucontrol$"#
+    open-floating true
+    default-column-width {}
+    default-floating-position x=10 y=10 relative-to="top-right"
+}
+window-rule {
+    match app-id=r#"^com\.gabm\.satty$"#
+    open-floating true
+    default-column-width {}
 }
 
 binds {
@@ -174,23 +190,26 @@ binds {
     Mod+Backslash hotkey-overlay-title="1Password quick access" { spawn "1password" "--quick-access"; }
     Print { screenshot-window write-to-disk=false; }
     Mod+Shift+S { screenshot; }
+    Mod+A hotkey-overlay-title="Edit the last screenshot" { spawn "/home/jeff/.config/niri/annotate.sh"; }
 
     // Notifications
     Mod+N hotkey-overlay-title="Dismiss notifications" { spawn "makoctl" "dismiss" "--all"; }
     Mod+Shift+N hotkey-overlay-title="Bring back the last notification" { spawn "makoctl" "restore"; }
+    Mod+Ctrl+N hotkey-overlay-title="Do not disturb" { spawn "/home/jeff/.config/waybar/dnd.sh" "toggle"; }
 
     // Lock and suspend (swayidle locks before suspend)
     Mod+Escape hotkey-overlay-title="Lock and suspend" { spawn "loginctl" "suspend"; }
     Mod+Shift+Escape hotkey-overlay-title="Lock" { spawn "loginctl" "lock-session"; }
+    Mod+Shift+P hotkey-overlay-title="Power menu" { spawn "/home/jeff/.config/niri/power.sh"; }
     Mod+XF86AudioMedia hotkey-overlay-title=null { spawn "loginctl" "lock-session"; }
 
     // Media keys, which also work while locked
-    XF86AudioMute         allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-    XF86AudioLowerVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
-    XF86AudioRaiseVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1.2" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioMute         allow-when-locked=true { spawn "/home/jeff/.config/niri/osd.sh" "volume" "mute"; }
+    XF86AudioLowerVolume  allow-when-locked=true { spawn "/home/jeff/.config/niri/osd.sh" "volume" "down"; }
+    XF86AudioRaiseVolume  allow-when-locked=true { spawn "/home/jeff/.config/niri/osd.sh" "volume" "up"; }
     XF86AudioPrev         allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioPlay         allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioNext         allow-when-locked=true { spawn "playerctl" "next"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "10%-"; }
-    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "10%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "/home/jeff/.config/niri/osd.sh" "brightness" "down"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "/home/jeff/.config/niri/osd.sh" "brightness" "up"; }
 }

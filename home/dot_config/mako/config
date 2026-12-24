@@ -19,3 +19,10 @@ border-color=#859289
 [urgency=critical]
 border-color=#e67e80
 default-timeout=0
+
+# Do not disturb: toggled from Waybar or with Super+Ctrl+N
+[mode=do-not-disturb]
+invisible=1
+
+[mode=do-not-disturb urgency=critical]
+invisible=0

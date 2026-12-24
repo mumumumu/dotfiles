@@ -1,0 +1,13 @@
+[general]
+copy-command = "wl-copy"
+output-filename = "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S edited.png"
+initial-tool = "arrow"
+early-exit = true
+actions-on-enter = ["save-to-clipboard", "exit"]
+actions-on-escape = ["exit"]
+
+[font]
+family = "Hack Nerd Font"
+
+[color-palette]
+palette = ["#e67e80", "#e69875", "#dbbc7f", "#a7c080", "#7fbbb3", "#d699b6"]
