@@ -1,6 +1,6 @@
 // tmux-style prefix. keys.json opens this with ctrl-s; the next key runs a
-// command and closes it. Resizing and moving tabs can be repeated while it
-// stays open. Esc, ctrl-s again or an unknown key closes it.
+// command and closes it. Resizing, moving tabs and stepping through spaces can
+// be repeated while it stays open. Esc, ctrl-s again or an unknown key closes it.
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -34,8 +34,6 @@ const KEYS = {
   $: cmd("space.rename"),
   N: cmd("space.new"),
   X: cmd("space.close"), // asks first by itself
-  "(": cmd("space.prev"),
-  ")": cmd("space.next"),
   a: cmd("agent.next"),
   A: cmd("agent.prev"),
   b: cmd("layout.toggle", { id: "sidebar" }),
@@ -51,6 +49,8 @@ for (let i = 1; i <= 9; i++) KEYS[i] = cmd("tab.select", { index: i });
 const REPEAT = {
   "<": cmd("tab.move", { by: -1 }),
   ">": cmd("tab.move", { by: 1 }),
+  "(": cmd("space.prev"),
+  ")": cmd("space.next"),
 };
 for (const [key, direction] of [["h", "left"], ["j", "down"], ["k", "up"], ["l", "right"]]) {
   KEYS[key] = cmd("pane.go", { direction });
@@ -63,7 +63,7 @@ const HINTS = [
   ["c", "new tab"], ["n / p", "next / previous tab"], ["1-9", "go to tab"], [",", "rename tab"],
   ['% / "', "split right / down"], ["h j k l", "move between panes"], ["ctrl h j k l", "resize pane"], ["H J K L", "swap panes"],
   ["z", "zoom pane"], ["b", "show or hide sidebar"], ["a / A", "next / previous agent"], ["N / X", "new / close space"],
-  ["x / &", "close pane / tab"], ["S", "go to a space or tab"], ["d", "close the window"], ["s", "send ctrl-s"],
+  ["x / &", "close pane / tab"], ["S", "go to a space or tab"], ["( / )", "previous / next space"], ["d", "close the window"], ["s", "send ctrl-s"],
 ];
 
 export default class TmuxPrefix extends View {
@@ -84,6 +84,8 @@ export default class TmuxPrefix extends View {
     if (REPEAT[key]) {
       REPEAT[key]();
       const press = ++this.presses;
+      // Changing space can hand the keyboard to its terminal; take it back.
+      cx.timer.after(50, () => press === this.presses && this.handle.focus());
       cx.timer.after(REPEAT_MS, () => press === this.presses && this.close());
       return;
     }
