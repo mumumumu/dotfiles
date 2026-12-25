@@ -64,6 +64,7 @@ workspace "web"
 workspace "notes"
 workspace "chat"
 workspace "media"
+workspace "games"
 
 // BEGIN startup
 spawn-at-startup "swaybg" "-m" "fill" "-i" "/home/jeff/.local/share/backgrounds/psyduck-wp.png"
@@ -106,6 +107,25 @@ window-rule {
     open-on-workspace "media"
     open-focused true
     default-column-width { proportion 1.0; }
+}
+// Steam and the games it starts
+window-rule {
+    match app-id=r#"^com\.valvesoftware\.Steam$"# // loading window
+    match app-id=r#"^steam$"#
+    match app-id=r#"^steam_app_"#
+    open-on-workspace "games"
+}
+window-rule {
+    match app-id=r#"^steam$"# title="^Steam$"
+    match app-id=r#"^steam_app_"#
+    open-focused true
+    default-column-width { proportion 1.0; }
+}
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+    open-floating true
+    open-focused false
+    default-floating-position x=10 y=10 relative-to="bottom-right"
 }
 window-rule {
     match app-id=r#"(?i)^(com\.slack\.Slack|slack|com\.discordapp\.Discord|discord)$"#
@@ -165,13 +185,15 @@ binds {
     Mod+3 { focus-workspace "notes"; }
     Mod+4 { focus-workspace "chat"; }
     Mod+5 { focus-workspace "media"; }
-    Mod+6 { focus-workspace 6; } // first one after the named ones; empty until used
+    Mod+6 { focus-workspace "games"; }
+    Mod+7 { focus-workspace 7; } // first one after the named ones; empty until used
     Mod+Shift+1 { move-window-to-workspace "term" focus=false; }
     Mod+Shift+2 { move-window-to-workspace "web" focus=false; }
     Mod+Shift+3 { move-window-to-workspace "notes" focus=false; }
     Mod+Shift+4 { move-window-to-workspace "chat" focus=false; }
     Mod+Shift+5 { move-window-to-workspace "media" focus=false; }
-    Mod+Shift+6 { move-window-to-workspace 6 focus=false; }
+    Mod+Shift+6 { move-window-to-workspace "games" focus=false; }
+    Mod+Shift+7 { move-window-to-workspace 7 focus=false; }
     Mod+Tab       { focus-workspace-down; }
     Mod+Shift+Tab { focus-workspace-up; }
     Mod+Grave     { focus-workspace-previous; }
