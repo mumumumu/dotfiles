@@ -132,6 +132,14 @@ window-rule {
     open-on-workspace "chat"
 }
 window-rule {
+    match app-id=r#"^org\.mozilla\.thunderbird$"#
+    open-on-workspace "chat"
+}
+window-rule {
+    match app-id=r#"^org\.mozilla\.thunderbird$"# title="Mozilla Thunderbird$"
+    default-column-width { proportion 1.0; }
+}
+window-rule {
     match app-id=r#"(?i)^firefox$"# title="^Picture-in-Picture$"
     open-floating true
 }
