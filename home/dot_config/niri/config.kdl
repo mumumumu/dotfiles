@@ -75,6 +75,7 @@ spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 spawn-at-startup "/home/jeff/.config/niri/idle.sh" // lock, screen off and suspend when idle
 spawn-at-startup "mako" // notifications
 spawn-at-startup "/home/jeff/.config/niri/osd.sh" "daemon" // volume and brightness popup
+spawn-at-startup "/home/jeff/.config/niri/workspace-order.sh" // keeps empty workspaces last, so swipes skip them
 spawn-at-startup "batsignal" "-n" "BAT1" "-w" "20" "-c" "10" "-d" "5" "-D" "notify-send -u critical -a batsignal 'Battery at 5%' 'Plug in now.'" // low battery warnings
 spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1" // password prompts
 spawn-at-startup "wlsunset" "-S" "07:00" "-s" "19:00" "-d" "1800" // warmer colors at night
