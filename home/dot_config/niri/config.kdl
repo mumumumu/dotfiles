@@ -102,7 +102,10 @@ window-rule {
 }
 window-rule {
     match app-id=r#"^feishin$"#
+    match app-id=r#"^Plex$"#
     open-on-workspace "media"
+    open-focused true
+    default-column-width { proportion 1.0; }
 }
 window-rule {
     match app-id=r#"(?i)^(com\.slack\.Slack|slack|com\.discordapp\.Discord|discord)$"#
