@@ -202,8 +202,9 @@ binds {
     Mod+Shift+5 { move-window-to-workspace "media" focus=false; }
     Mod+Shift+6 { move-window-to-workspace "games" focus=false; }
     Mod+Shift+7 { move-window-to-workspace 7 focus=false; }
-    Mod+Tab       { focus-workspace-down; }
-    Mod+Shift+Tab { focus-workspace-up; }
+    // These skip empty workspaces
+    Mod+Tab       { spawn "/home/jeff/.config/niri/workspace.sh" "down"; }
+    Mod+Shift+Tab { spawn "/home/jeff/.config/niri/workspace.sh" "up"; }
     Mod+Grave     { focus-workspace-previous; }
 
     // Layout
@@ -224,8 +225,8 @@ binds {
     Mod+Ctrl+K { set-window-height "-5%"; }
 
     // Mouse wheel
-    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
-    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { spawn "/home/jeff/.config/niri/workspace.sh" "down"; }
+    Mod+WheelScrollUp   cooldown-ms=150 { spawn "/home/jeff/.config/niri/workspace.sh" "up"; }
 
     // Tools
     Mod+Shift+A hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | fuzzel --dmenu -p 'Clipboard: ' | cliphist decode | wl-copy"; }
